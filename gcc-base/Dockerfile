@@ -10,7 +10,7 @@ EOF
 
 ENV OPENSSL_VER=3.6.0
 ENV JSON_VER=3.12.0
-ENV BOOST_VER=1.89.0
+ENV BOOST_VER=1.90.0
 
 ENV X86_64_DIR=/opt/linux/amd64
 ENV AARCH_64_DIR=/opt/linux/arm64
@@ -21,7 +21,7 @@ WORKDIR /x86
 RUN <<EOF
 tar -xf ../openssl-$OPENSSL_VER.tar.gz
 cd openssl-$OPENSSL_VER
-./Configure --prefix="$X86_64_DIR"
+./Configure --prefix="$X86_64_DIR" no-shared
 make -j$(nproc) build_libs
 make install_sw
 EOF
@@ -30,7 +30,7 @@ WORKDIR /arm
 RUN <<EOF
 tar -xf ../openssl-$OPENSSL_VER.tar.gz
 cd openssl-$OPENSSL_VER
-./Configure linux-aarch64 --prefix="$AARCH_64_DIR" --cross-compile-prefix=aarch64-linux-gnu-
+./Configure linux-aarch64 --prefix="$AARCH_64_DIR" --cross-compile-prefix=aarch64-linux-gnu- no-shared
 make -j$(nproc) build_libs
 make install_sw
 EOF
@@ -67,7 +67,7 @@ RUN <<EOF
 tar -xf "../boost-$BOOST_VER-b2-nodocs.tar.gz"
 cd "boost-$BOOST_VER"
 ./bootstrap.sh --prefix="$X86_64_DIR"
-./b2 
+./b2 link=static 
 ./b2 install
 EOF
 
@@ -77,7 +77,7 @@ tar -xf "../boost-$BOOST_VER-b2-nodocs.tar.gz"
 cd "boost-$BOOST_VER"
 echo "using gcc : aarch64 : aarch64-linux-gnu-g++ ;" > tools/build/src/user-config.jam
 ./bootstrap.sh --prefix="$AARCH_64_DIR"
-./b2 toolset=gcc-aarch64
+./b2 toolset=gcc-aarch64 link=static
 ./b2 install
 EOF
 

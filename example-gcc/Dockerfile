@@ -11,18 +11,11 @@ g++ -std=c++17 -O3 -o test \
   test.cpp \
   $(pkg-config openssl --libs) \
   -L "/opt/$TARGETPLATFORM/lib" \
-  -l boost_thread
+  -l :libboost_thread.a
 EOF
 
-FROM debian:13-slim
+FROM gcr.io/distroless/cc-debian13
 ARG TARGETPLATFORM
 
 COPY --from=code /src/test /usr/local/bin/.
-COPY --from=code "/opt/$TARGETPLATFORM/lib/libboost_thread.so.1.89.0" "/opt/$TARGETPLATFORM/lib/."
-COPY --from=code "/opt/$TARGETPLATFORM/lib/libboost_date_time.so.1.89.0" "/opt/$TARGETPLATFORM/lib/."
-COPY --from=code "/opt/$TARGETPLATFORM/lib/libboost_atomic.so.1.89.0" "/opt/$TARGETPLATFORM/lib/."
-COPY --from=code "/opt/$TARGETPLATFORM/lib/libboost_container.so.1.89.0" "/opt/$TARGETPLATFORM/lib/."
-COPY --from=code "/opt/$TARGETPLATFORM/lib/libboost_chrono.so.1.89.0" "/opt/$TARGETPLATFORM/lib/."
-ENV LD_LIBRARY_PATH="/opt/$TARGETPLATFORM/lib"
-
 CMD ["/usr/local/bin/test"]
